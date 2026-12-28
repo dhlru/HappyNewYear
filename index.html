@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Капсула времени 🎄</title>
+<style>
+  :root{
+    --gold:#ffd76a; --gold2:#ffb703; --red:#e63946;
+    --cream:#fff8e7; --muted:#9fd3b4;
+    --border:rgba(255,215,106,.28);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{min-height:100%;}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    color:var(--cream);
+    background:#04120b url('https://i.ibb.co/vv1sqDQj/fon.jpg') center/cover fixed no-repeat;
+    overflow-x:hidden;
+    scroll-behavior:smooth;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; z-index:0;
+    background:radial-gradient(900px 600px at 50% 0%, rgba(18,58,38,.55), rgba(4,18,11,.86) 72%);
+    pointer-events:none;
+  }
+  .snow{position:fixed; inset:0; pointer-events:none; z-index:1;}
+  .snow span{position:absolute; top:-10px; color:#fff; opacity:.75; animation:fall linear infinite;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg);}}
+
+  #intro{
+    position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; background:radial-gradient(circle at 50% 40%, #123a26, #04120b 80%);
+    transition:opacity .9s ease, visibility .9s;
+  }
+  #intro.hide{opacity:0; visibility:hidden;}
+  .intro-text{
+    font-size:clamp(28px,6vw,62px); font-weight:800; letter-spacing:1px; text-align:center; padding:0 20px;
+    background:linear-gradient(90deg,#ffd76a,#fff,#ffd76a);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 40px rgba(255,215,106,.35);
+    animation:pulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes pulse{from{transform:scale(.96); filter:brightness(.9);} to{transform:scale(1.04); filter:brightness(1.2);}}
+  .intro-sub{margin-top:18px; color:var(--muted); font-size:16px; opacity:.85;}
+
+  main{position:relative; z-index:2; max-width:680px; margin:0 auto; padding:0 16px 90px;}
+
+  /* Первый экран */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:40px 0;
+  }
+  .hero h1{
+    font-size:clamp(30px,6vw,56px); font-weight:800; line-height:1.15;
+    background:linear-gradient(90deg,#ffd76a,#fff,#ffd76a);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 50px rgba(255,215,106,.25);
+  }
+  .hero .lead{
+    margin-top:16px; color:var(--cream); font-size:clamp(15px,2vw,18px);
+    max-width:520px; line-height:1.55; opacity:.92;
+  }
+
+  /* Таймер до Нового года */
+  .ny-timer-wrap{margin-top:26px; text-align:center;}
+  .ny-timer-caption{color:var(--muted); font-size:13px; margin-bottom:10px; letter-spacing:.5px;}
+  .ny-timer{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .ny-timer .unit{
+    background:rgba(255,255,255,.06); border:1px solid var(--border);
+    border-radius:16px; padding:12px 16px; min-width:74px; text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 10px 30px rgba(0,0,0,.35);
+    backdrop-filter:blur(6px);
+  }
+  .ny-timer .num{font-size:28px; font-weight:800; color:var(--gold); line-height:1;}
+  .ny-timer .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;}
+
+  .hero .steps{
+    margin-top:26px; display:flex; flex-direction:column; gap:10px;
+    color:var(--muted); font-size:14px; max-width:460px; text-align:left;
+    background:rgba(255,255,255,.05); border:1px solid var(--border);
+    border-radius:18px; padding:16px 18px; backdrop-filter:blur(6px);
+  }
+  .hero .steps b{color:var(--gold);}
+  .scroll-hint{
+    margin-top:30px; color:var(--gold); font-size:14px; font-weight:700;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    animation:bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob{50%{transform:translateY(8px);}}
+  .scroll-hint .arrow{font-size:22px;}
+
+  /* Панель капсулы */
+  .panel{
+    background:linear-gradient(160deg, rgba(18,58,38,.82), rgba(8,30,20,.92));
+    border:1px solid var(--border);
+    border-radius:24px; padding:24px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(8px);
+  }
+  .panel h2{font-size:21px; color:var(--gold); margin-bottom:8px; display:flex; align-items:center; gap:8px;}
+  .note{color:var(--muted); font-size:13px; margin-bottom:16px; line-height:1.4;}
+
+  textarea, input[type=text]{
+    width:100%; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.15);
+    border-radius:14px; padding:14px; color:var(--cream); font-size:15px;
+    font-family:inherit; resize:vertical; transition:border-color .2s, background .2s;
+  }
+  textarea{min-height:110px;}
+  textarea:focus, input:focus{outline:none; border-color:var(--gold); background:rgba(255,255,255,.09);}
+  textarea::placeholder{color:#7fae93;}
+
+  .btn{margin-top:14px; width:100%; padding:13px 18px; border:none; border-radius:14px;
+    background:linear-gradient(90deg,#e63946,#ff7b54); color:#fff; font-weight:700; font-size:15px;
+    cursor:pointer; transition:transform .15s, filter .15s, box-shadow .15s;
+    box-shadow:0 8px 22px rgba(230,57,70,.35);}
+  .btn:hover{transform:translateY(-2px); filter:brightness(1.08);}
+  .btn.gold{background:linear-gradient(90deg,#ffd76a,#ffb703); color:#3a2a00;
+    box-shadow:0 8px 22px rgba(255,183,3,.35);}
+  .btn.ghost{background:rgba(255,255,255,.08); color:var(--cream);
+    border:1px solid rgba(255,255,255,.18); box-shadow:none;}
+  .btn.del{background:linear-gradient(90deg,#7a1f1f,#b33);}
+  .btn.rec{background:linear-gradient(90deg,#e63946,#b33);}
+  .btn.rec.active{animation:recPulse 1s infinite;}
+  @keyframes recPulse{50%{filter:brightness(1.5);}}
+
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .row .btn, .file-label{margin-top:0; width:auto; padding:11px 16px; font-size:14px;}
+  .file-label{display:inline-flex; align-items:center; gap:6px; border-radius:14px;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+    color:var(--cream); cursor:pointer; font-weight:700; transition:background .2s;}
+  .file-label:hover{background:rgba(255,215,106,.14);}
+  .preview{margin-top:12px; font-size:13px; color:var(--muted);}
+  .preview img{max-width:100%; max-height:160px; border-radius:12px; margin-top:8px; display:block;}
+  .preview audio{margin-top:8px; width:100%;}
+  .mic-hint{display:none; margin-top:10px; font-size:12px; color:#ffd0a8;
+    background:rgba(230,57,70,.12); border:1px solid rgba(230,57,70,.35);
+    border-radius:12px; padding:10px 12px; line-height:1.45;}
+  .mic-hint.show{display:block;}
+
+  #capsuleTimerWrap{margin-top:24px; text-align:center;}
+  .timer-caption{color:var(--muted); font-size:13px; margin-bottom:10px;}
+  .timer{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .timer .unit{background:rgba(255,255,255,.06); border:1px solid var(--border);
+    border-radius:16px; padding:12px 16px; min-width:74px; text-align:center;}
+  .timer .num{font-size:26px; font-weight:800; color:var(--gold); line-height:1;}
+  .timer .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px;}
+
+  .capsule-list{margin-top:22px; display:flex; flex-direction:column; gap:12px;}
+  .capsule-item{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    border-radius:16px; padding:14px; font-size:14px; position:relative; transition:.2s;}
+  .capsule-item:hover{border-color:rgba(255,215,106,.35); background:rgba(255,255,255,.07);}
+  .capsule-item .meta{font-size:12px; color:var(--muted); margin-bottom:8px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .badge{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700;}
+  .badge.locked{background:#5a1a1a; color:#ffb3b3;}
+  .badge.open{background:#1a4d2e; color:#b3ffcf;}
+  .capsule-text{white-space:pre-wrap; line-height:1.5; margin-top:10px; padding:12px;
+    border-radius:12px; background:rgba(255,215,106,.08); border:1px dashed rgba(255,215,106,.35);}
+  .capsule-media{margin-top:10px; display:flex; flex-direction:column; gap:8px;}
+  .capsule-media img{max-width:100%; border-radius:12px;}
+  .capsule-media audio{width:100%;}
+  .capsule-actions{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .capsule-actions .btn{margin-top:0; width:auto; padding:9px 15px; font-size:14px;}
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:10px;}
+  footer{text-align:center; margin-top:40px; color:#6fa88a; font-size:12px;}
+
+  @media(max-width:520px){
+    .panel{padding:18px; border-radius:20px;}
+    .ny-timer .unit{min-width:64px; padding:10px 12px;}
+    .ny-timer .num{font-size:22px;}
+    .timer .unit{min-width:64px; padding:10px 12px;}
+    .timer .num{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div id="intro">
+  <div class="intro-text" id="introText">Раз, два, три…</div>
+  <div class="intro-sub" id="introSub">Приготовься открыть капсулу ✨</div>
+</div>
+
+<main>
+  <!-- ПЕРВЫЙ ЭКРАН -->
+  <section class="hero">
+    <h1>Счастливого<br>Нового Года! 🎄</h1>
+    <p class="lead">
+      Пусть этот год принесёт тепло, уют и много поводов для радости.
+      А здесь ты можешь оставить послание в будущее — себе и своей семье.
+    </p>
+
+    <!-- ТАЙМЕР ДО НОВОГО ГОДА -->
+    <div class="ny-timer-wrap">
+      <div class="ny-timer-caption">До Нового года осталось:</div>
+      <div class="ny-timer" id="nyTimer">
+        <div class="unit"><div class="num" id="nyD">0</div><div class="lbl">дней</div></div>
+        <div class="unit"><div class="num" id="nyH">0</div><div class="lbl">часов</div></div>
+        <div class="unit"><div class="num" id="nyM">0</div><div class="lbl">минут</div></div>
+        <div class="unit"><div class="num" id="nyS">0</div><div class="lbl">секунд</div></div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div><b>1.</b> Пролистай вниз к капсуле.</div>
+      <div><b>2.</b> Напиши сообщение, добавь фото или голос.</div>
+      <div><b>3.</b> Нажми «Закрыть капсулу» — она откроется 31 декабря следующего года.</div>
+    </div>
+    <div class="scroll-hint">
+      <span>Листай вниз</span>
+      <span class="arrow">↓</span>
+    </div>
+  </section>
+
+  <!-- КАПСУЛА -->
+  <section class="panel" id="capsuleSection">
+    <h2>📦 Капсула времени</h2>
+    <p class="note">Напиши сообщение, добавь фото, аудио или запиши голос. Капсула закроется до 31 декабря следующего года.</p>
+
+    <textarea id="capsuleText" rows="5" placeholder="Дорогие будущие я и семья…"></textarea>
+
+    <div class="row">
+      <label class="file-label" for="capsulePhoto">📷 Фото</label>
+      <input type="file" id="capsulePhoto" accept="image/*" hidden>
+      <label class="file-label" for="capsuleAudio">🎵 Аудио</label>
+      <input type="file" id="capsuleAudio" accept="audio/*" hidden>
+      <button class="btn rec" id="recBtn" type="button">🎤 Голос</button>
+    </div>
+
+    <div class="mic-hint" id="micHint">
+      Не удалось получить доступ к микрофону. Это бывает, если файл открыт локально или браузер не дал разрешение.
+      Можно просто загрузить готовую аудиозапись кнопкой «🎵 Аудио».
+    </div>
+
+    <div class="preview" id="capsulePreview"></div>
+
+    <button class="btn gold" id="createCapsule">🔒 Закрыть капсулу</button>
+
+    <div id="capsuleTimerWrap" style="display:none;">
+      <div class="timer-caption">До открытия ближайшей капсулы:</div>
+      <div class="timer" id="timer">
+        <div class="unit"><div class="num" id="d">0</div><div class="lbl">дней</div></div>
+        <div class="unit"><div class="num" id="h">0</div><div class="lbl">часов</div></div>
+        <div class="unit"><div class="num" id="m">0</div><div class="lbl">минут</div></div>
+        <div class="unit"><div class="num" id="s">0</div><div class="lbl">секунд</div></div>
+      </div>
+    </div>
+
+    <div class="capsule-list" id="capsuleList"></div>
+  </section>
+
+  <footer>Сделано с любовью для семьи ❤️</footer>
+</main>
+
+<script>
+/* Снег */
+(function(){
+  const snow=document.getElementById('snow');
+  const flakes=['❄','❅','❆','•'];
+  for(let i=0;i<50;i++){
+    const s=document.createElement('span');
+    s.textContent=flakes[Math.floor(Math.random()*flakes.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.fontSize=(8+Math.random()*14)+'px';
+    s.style.animationDuration=(6+Math.random()*10)+'s';
+    s.style.animationDelay=(-Math.random()*10)+'s';
+    s.style.opacity=(0.4+Math.random()*0.5);
+    snow.appendChild(s);
+  }
+})();
+
+/* Интро */
+(function(){
+  const intro=document.getElementById('intro');
+  const text=document.getElementById('introText');
+  const sub=document.getElementById('introSub');
+  const steps=[{t:'Раз…',s:'❄️'},{t:'Два…',s:'❄️❄️'},{t:'Три…',s:'❄️❄️❄️'},{t:'Открываем капсулу! 🔓',s:'✨✨✨'}];
+  let i=0;
+  function next(){
+    if(i>=steps.length){intro.classList.add('hide');return;}
+    text.textContent=steps[i].t; sub.textContent=steps[i].s;
+    text.style.animation='none'; void text.offsetWidth;
+    text.style.animation='pulse 1.2s ease-in-out infinite alternate';
+    i++; setTimeout(next,900);
+  }
+  setTimeout(next,500);
+})();
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+/* ТАЙМЕР ДО НОВОГО ГОДА */
+function nextNewYear(){
+  const now=new Date();
+  return new Date(now.getFullYear()+1,0,1,0,0,0);
+}
+let nyTarget=nextNewYear();
+function tickNewYear(){
+  let diff=nyTarget.getTime()-Date.now();
+  if(diff<=0){
+    // если прошёл НГ — пересчитать на следующий
+    nyTarget=nextNewYear();
+    diff=nyTarget.getTime()-Date.now();
+  }
+  document.getElementById('nyD').textContent=Math.floor(diff/86400000);
+  document.getElementById('nyH').textContent=Math.floor(diff%86400000/3600000);
+  document.getElementById('nyM').textContent=Math.floor(diff%3600000/60000);
+  document.getElementById('nyS').textContent=Math.floor(diff%60000/1000);
+}
+tickNewYear();
+setInterval(tickNewYear,1000);
+
+/* Капсула */
+const CAPSULE_KEY='ny_capsules_final3';
+function loadCapsules(){try{return JSON.parse(localStorage.getItem(CAPSULE_KEY))||[];}catch{return[];}}
+function saveCapsules(a){localStorage.setItem(CAPSULE_KEY,JSON.stringify(a));}
+function nextDec31(){ const now=new Date(); return new Date(now.getFullYear()+1,11,31,0,0,0); }
+let capsuleTarget=null;
+let newCapsule={photo:null, audio:null, audioName:''};
+let mediaRecorder=null, recChunks=[], recording=false, recStream=null;
+
+function updatePreview(){
+  const p=document.getElementById('capsulePreview'); p.innerHTML='';
+  if(newCapsule.photo){ const img=document.createElement('img'); img.src=newCapsule.photo; p.appendChild(img); }
+  if(newCapsule.audio){ const a=document.createElement('audio'); a.controls=true; a.src=newCapsule.audio; p.appendChild(a); }
+}
+document.getElementById('capsulePhoto').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=ev=>{ newCapsule.photo=ev.target.result; updatePreview(); };
+  r.readAsDataURL(f); e.target.value='';
+});
+document.getElementById('capsuleAudio').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=ev=>{ newCapsule.audio=ev.target.result; newCapsule.audioName=f.name; updatePreview(); };
+  r.readAsDataURL(f); e.target.value='';
+});
+document.getElementById('recBtn').addEventListener('click', async ()=>{
+  const btn=document.getElementById('recBtn');
+  const hint=document.getElementById('micHint');
+  if(!recording){
+    try{
+      recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      mediaRecorder=new MediaRecorder(recStream);
+      recChunks=[];
+      mediaRecorder.ondataavailable=ev=>{ if(ev.data.size>0) recChunks.push(ev.data); };
+      mediaRecorder.onstop=()=>{
+        const blob=new Blob(recChunks,{type:'audio/webm'});
+        const r=new FileReader(); r.onload=ev=>{ newCapsule.audio=ev.target.result; newCapsule.audioName='Голосовое сообщение'; updatePreview(); };
+        r.readAsDataURL(blob);
+        recStream.getTracks().forEach(t=>t.stop());
+      };
+      mediaRecorder.start();
+      recording=true; btn.textContent='⏹ Остановить'; btn.classList.add('active');
+      hint.classList.remove('show');
+    }catch(err){
+      hint.classList.add('show');
+      console.warn('Микрофон недоступен:', err);
+    }
+  } else {
+    mediaRecorder.stop(); recording=false;
+    btn.textContent='🎤 Голос'; btn.classList.remove('active');
+  }
+});
+
+function renderCapsules(){
+  const list=document.getElementById('capsuleList');
+  const arr=loadCapsules(); list.innerHTML='';
+  if(!arr.length){
+    list.innerHTML='<div class="empty">Капсул пока нет — создай первую 🔒</div>';
+    return;
+  }
+  arr.forEach((c,idx)=>{
+    const openAt=new Date(c.openAt);
+    const isOpen=Date.now()>=openAt.getTime();
+    const div=document.createElement('div');
+    div.className='capsule-item';
+    div.innerHTML=`
+      <div class="meta">
+        Создана: ${new Date(c.createdAt).toLocaleDateString('ru-RU')} ·
+        Открыть: ${openAt.toLocaleDateString('ru-RU')}
+        <span class="badge ${isOpen?'open':'locked'}">${isOpen?'можно открыть':'закрыта'}</span>
+      </div>
+      ${isOpen
+        ? `<div class="capsule-actions">
+             <button class="btn ghost" data-open="${idx}">📖 Открыть</button>
+             <button class="btn del" data-del="${idx}">🗑️ Удалить</button>
+           </div>`
+        : `<div style="margin-top:6px;color:var(--muted);font-size:13px;">🔒 Сообщение скрыто до 31 декабря ${openAt.getFullYear()} года</div>
+           <div class="capsule-actions">
+             <button class="btn del" data-del="${idx}">🗑️ Удалить</button>
+           </div>`}
+    `;
+    list.appendChild(div);
+  });
+}
+document.getElementById('createCapsule').addEventListener('click',()=>{
+  const txt=document.getElementById('capsuleText').value.trim();
+  if(!txt && !newCapsule.photo && !newCapsule.audio){alert('Добавь текст, фото или аудио ✍️');return;}
+  const target=nextDec31();
+  const arr=loadCapsules();
+  arr.push({text:txt, createdAt:Date.now(), openAt:target.getTime(),
+    photo:newCapsule.photo, audio:newCapsule.audio, audioName:newCapsule.audioName});
+  saveCapsules(arr);
+  document.getElementById('capsuleText').value='';
+  newCapsule={photo:null,audio:null,audioName:''}; updatePreview();
+  capsuleTarget=target;
+  document.getElementById('capsuleTimerWrap').style.display='block';
+  renderCapsules(); tickTimer();
+});
+document.getElementById('capsuleList').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.del!==undefined){
+    if(confirm('Удалить капсулу?')){
+      const arr=loadCapsules(); arr.splice(+t.dataset.del,1); saveCapsules(arr); renderCapsules();
+    }
+  }
+  if(t.dataset.open!==undefined){
+    const arr=loadCapsules(); const c=arr[+t.dataset.open];
+    const parent=t.closest('.capsule-item');
+    if(parent.querySelector('.capsule-text')) return;
+    const box=document.createElement('div'); box.className='capsule-text'; box.textContent=c.text||''; parent.appendChild(box);
+    if(c.photo || c.audio){
+      const m=document.createElement('div'); m.className='capsule-media';
+      if(c.photo){ const img=document.createElement('img'); img.src=c.photo; m.appendChild(img); }
+      if(c.audio){ const a=document.createElement('audio'); a.controls=true; a.src=c.audio; m.appendChild(a); }
+      parent.appendChild(m);
+    }
+  }
+});
+function tickTimer(){
+  if(!capsuleTarget) return;
+  let diff=capsuleTarget.getTime()-Date.now(); if(diff<0) diff=0;
+  document.getElementById('d').textContent=Math.floor(diff/86400000);
+  document.getElementById('h').textContent=Math.floor(diff%86400000/3600000);
+  document.getElementById('m').textContent=Math.floor(diff%3600000/60000);
+  document.getElementById('s').textContent=Math.floor(diff%60000/1000);
+}
+setInterval(tickTimer,1000);
+renderCapsules();
+(function(){
+  const arr=loadCapsules();
+  const locked=arr.find(c=>Date.now()<c.openAt);
+  if(locked){ capsuleTarget=new Date(locked.openAt); document.getElementById('capsuleTimerWrap').style.display='block'; tickTimer(); }
+})();
+</script>
+</body>
+</html>
